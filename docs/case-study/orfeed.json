@@ -1,0 +1,30 @@
+{
+  "url": "https://github.com/ProofSuite/OrFeed/pull/82",
+  "issue": "https://github.com/ProofSuite/OrFeed/issues/81",
+  "before": {
+    "sha": "1009152ae6e2ca981378039dbbd997b632fec8f3",
+    "tree": "a9eda4aa3be1b386dff5b0ced95cf69ddaedd4bd",
+    "complete": true,
+    "leaf_paths": 141,
+    "path_list_sha256": "983b2927b1731b04ec49915d0c82e02d6fce290d36948b90eac3130867e0607c",
+    "findings": [
+      {
+        "rule": "windows-trailing",
+        "paths": [
+          "nodeJSAppExamples/basicArbExample "
+        ]
+      }
+    ],
+    "affected_descendant_paths": 13
+  },
+  "after": {
+    "sha": "bfd7fe36d966a39f418d50069e1eed323ba1c58f",
+    "tree": "238973c5bf03467e4c6ae2064aba4207cb639084",
+    "complete": true,
+    "leaf_paths": 141,
+    "path_list_sha256": "a357a01285afff709d333e3718dda4640da79f6860616ac666f346d18ee91c13",
+    "findings": [],
+    "affected_descendant_paths": 0
+  },
+  "new_after_vs_before": []
+}

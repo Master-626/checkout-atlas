@@ -1,0 +1,69 @@
+Checkout Atlas | Relay release walkthrough
+Real subprocess output from a generated public fixture. No repository checkout.
+The fixture script is shown by its source-relative name. All commands use one fresh working directory.
+
+$ python examples/history_demo.py relay.git
+Created the Relay bare repository (no working checkout).
+cd978582f1ac  refs/heads/main
+90122fed8fb6  refs/heads/preview
+bfe0715d81b0  refs/tags/release-base
+da6cfc3f5765  refs/tags/release-candidate
+cd978582f1ac  refs/tags/release-fixed
+[exit 0]
+
+$ python -m atlas gate --repo relay.git --base release-base --head release-candidate
+Checkout Atlas | baseline gate
+
+3 new path findings.
+Baseline: 1 | Current: 4 | Current findings not newly introduced: 1
+
+[alias]
+  - "Docs"
+  - "docs"
+[windows-character]
+  - "exports/nightly:preview.csv"
+[windows-trailing]
+  - "i18n/en."
+[exit 1]
+
+$ python -m atlas gate --repo relay.git --base release-base --head release-fixed
+Checkout Atlas | baseline gate
+
+No new path hazards.
+Baseline: 1 | Current: 1 | Current findings not newly introduced: 1
+[exit 0]
+
+$ python -m atlas index --repo relay.git --ref main --db relay.sqlite
+Indexed run 1. Use query or report with --run 1.
+[exit 0]
+
+$ python -m atlas query --db relay.sqlite --state active --format json
+[
+  {
+    "id": "3e6c62c754f611f74b74a931d39aeb51e78723e08613ce331eaa680846a33b45",
+    "rule": "windows-device",
+    "first_seen": "bfe0715d81b08dd283bc2f82228614d8a198e691",
+    "status": "open",
+    "owner": "",
+    "note": "",
+    "paths": [
+      "legacy/AUX.txt"
+    ],
+    "last_seen": "cd978582f1ac2ff77a085550d85cec641790a44d",
+    "active": true
+  }
+]
+[exit 0]
+
+$ python -m atlas triage --db relay.sqlite --id 3e6c62c754f611f74b74a931d39aeb51e78723e08613ce331eaa680846a33b45 --status planned --owner release-eng --note 'Rename the archived device path before the next Windows build.'
+Disposition saved. It does not affect the baseline gate.
+[exit 0]
+
+$ python -m atlas query --db relay.sqlite --state active --status planned
+3e6c62c754f611f74b74a931d39aeb51e78723e08613ce331eaa680846a33b45 active planned windows-device ["legacy/AUX.txt"]
+1 matching finding(s).
+[exit 0]
+
+$ python -m atlas report --db relay.sqlite --out demo.html
+Exported report. Review paths, commit subjects and notes before sharing.
+[exit 0]

@@ -1,0 +1,29 @@
+name: Checkout Atlas gate
+description: Block newly introduced cross-platform Git filename hazards without failing on pre-existing ones.
+author: Master-626
+branding:
+  icon: git-pull-request
+  color: orange
+inputs:
+  base:
+    description: Exact locally available baseline tree-ish (omit for a full audit).
+    required: false
+    default: ''
+  head:
+    description: Exact locally available candidate tree-ish.
+    required: false
+    default: HEAD
+  repository:
+    description: Local repository directory (relative to the workspace, or absolute).
+    required: false
+    default: '.'
+runs:
+  using: composite
+  steps:
+    - name: Compare Git path hazards
+      shell: bash
+      env:
+        PATHGATE_BASE: ${{ inputs.base }}
+        PATHGATE_HEAD: ${{ inputs.head }}
+        PATHGATE_REPO: ${{ inputs.repository }}
+      run: python3 -I "$GITHUB_ACTION_PATH/tools/run_action.py"

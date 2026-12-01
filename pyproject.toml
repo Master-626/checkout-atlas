@@ -1,0 +1,20 @@
+[build-system]
+requires = []
+build-backend = "atlas_build"
+backend-path = ["tools"]
+
+[project]
+name = "checkout-atlas"
+version = "1.0.0"
+description = "Track cross-platform checkout hazards across Git release history"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{name = "Master-626 and Checkout Atlas contributors"}]
+dependencies = []
+
+[project.scripts]
+checkout-atlas = "atlas.cli:main"
+
+[project.urls]
+Repository = "https://github.com/Master-626/checkout-atlas"
