@@ -1,10 +1,10 @@
 # Checkout Atlas
 
-[简体中文](README.zh-CN.md) · [Interactive workbench](https://master-626.github.io/checkout-atlas/demo.html) · [Watch the walkthrough](https://master-626.github.io/checkout-atlas/#watch) · [Releases](https://github.com/Master-626/checkout-atlas/releases)
+[ç®€ä½“ä¸­æ–‡](README.zh-CN.md) Â· [Interactive workbench](https://master-626.github.io/checkout-atlas/demo.html) Â· [Watch the walkthrough](https://master-626.github.io/checkout-atlas/#watch) Â· [Releases](https://github.com/Master-626/checkout-atlas/releases)
 
-![Checkout Atlas — a portable release history, illustrated with the running workbench](docs/media/cover.png)
+![Checkout Atlas â€” a portable release history, illustrated with the running workbench](docs/media/cover.png)
 
-**Will this release still check out on your users’ machines?** Gate a pull request on *new* path hazards, trace a finding to the commit that brought it onto your release branch, then hand off a searchable offline report. No checkout, server, or runtime Python dependencies. Requires **Python 3.10+ and Git 2.45+** on PATH.
+**Will this release still check out on your usersâ€™ machines?** Gate a pull request on *new* path hazards, trace a finding to the commit that brought it onto your release branch, then hand off a searchable offline report. No checkout, server, or runtime Python dependencies. Requires **Python 3.10+ and Git 2.45+** on PATH.
 
 ### Start with a real Git history
 
@@ -28,7 +28,7 @@ Open `handoff.html` directly in a browser. Select a finding to inspect its path 
 
 ![Offline risk register and first-parent route](docs/media/workbench.png)
 
-[Reading the offline report](docs/offline-report.md) · [Privacy before sharing](docs/privacy.md)
+[Reading the offline report](docs/offline-report.md) Â· [Privacy before sharing](docs/privacy.md)
 
 </details>
 
@@ -42,8 +42,9 @@ Open `handoff.html` directly in a browser. Select a finding to inspect its path 
 | Who is taking the remaining debt? | `checkout-atlas triage --db release.sqlite --id FULL_ID --status planned --owner release --note "Rename before packaging"` |
 | What changed in that decision? | `checkout-atlas log --db release.sqlite --id FULL_ID` |
 | Which analysis should I hand off? | `checkout-atlas runs --db release.sqlite`, then `report --run NUMBER --db release.sqlite --out handoff.html` |
+| Can I page through a large finding register? | `checkout-atlas query --db release.sqlite --state all --offset 100 --limit 50 --format json` |
 
-Use a full finding ID from `query`; `triage` replaces the whole disposition (status, owner, note). It **never** silences a gate. A report freezes current dispositions at export; re-export with `--force` to refresh. JSON is available on gate, query and report. Use one operator-owned SQLite index per project. A run identifies a first-parent lineage and horizon, not a clock-time scan.
+Use `query --limit N --offset N` to page through the deterministic result order; omitting both preserves the unbounded default. Use a full finding ID from `query`; `triage` replaces the whole disposition (status, owner, note). It **never** silences a gate. A report freezes current dispositions at export; re-export with `--force` to refresh. JSON is available on gate, query and report. Use one operator-owned SQLite index per project. A run identifies a first-parent lineage and horizon, not a clock-time scan.
 
 ### Pull-request gate
 
@@ -69,10 +70,10 @@ jobs:
 
 Exit codes: **0** no new findings, **1** new findings, **2** invalid input or incomplete comparison. A missing base is not a passing comparison. Omit `--base` deliberately for a full audit against an empty baseline.
 
-### What it does — and does not — prove
+### What it does â€” and does not â€” prove
 
 The path module flags case/Unicode aliases, Windows device names, forbidden characters, trailing spaces/dots, and non-UTF-8 names. Trees and staged indexes are read as NUL-separated paths: nothing checks out the target, imports its code, invokes builds, or reads file contents. History additionally reads commit headers and a truncated subject. This is a conservative **name policy**, not an OS emulator. It does not test binaries, dependencies, permissions, symlink targets, installer behavior, complete path lengths, or submodule contents.
 
-A merge marks when a finding arrived **on this first-parent route**, not who originally wrote it. Hazards already present at the first sampled commit of a shallow/windowed history are *observed*, not attributed to that commit. A real root can establish introduction. [History model and SQL](docs/history.md) · [Architecture, recovery and safe operation](docs/architecture.md) · [Build & contribute](CONTRIBUTING.md).
+A merge marks when a finding arrived **on this first-parent route**, not who originally wrote it. Hazards already present at the first sampled commit of a shallow/windowed history are *observed*, not attributed to that commit. A real root can establish introduction. [History model and SQL](docs/history.md) Â· [Architecture, recovery and safe operation](docs/architecture.md) Â· [Build & contribute](CONTRIBUTING.md).
 
 MIT. The unpublished Git Pathgate engine is integrated with its original notice; competing tools were researched, not vendored. Implementation and documentation were developed with AI assistance. All visual previews use the running Relay fixture.
