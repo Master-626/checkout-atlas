@@ -42,8 +42,9 @@ Open `handoff.html` directly in a browser. Select a finding to inspect its path 
 | Who is taking the remaining debt? | `checkout-atlas triage --db release.sqlite --id FULL_ID --status planned --owner release --note "Rename before packaging"` |
 | What changed in that decision? | `checkout-atlas log --db release.sqlite --id FULL_ID` |
 | Which analysis should I hand off? | `checkout-atlas runs --db release.sqlite`, then `report --run NUMBER --db release.sqlite --out handoff.html` |
+| Can I page through a large finding register? | `checkout-atlas query --db release.sqlite --state all --offset 100 --limit 50 --format json` |
 
-Use a full finding ID from `query`; `triage` replaces the whole disposition (status, owner, note). It **never** silences a gate. A report freezes current dispositions at export; re-export with `--force` to refresh. JSON is available on gate, query and report. Use one operator-owned SQLite index per project. A run identifies a first-parent lineage and horizon, not a clock-time scan.
+Use `query --limit N --offset N` to page through the deterministic result order; omitting both preserves the unbounded default. Use a full finding ID from `query`; `triage` replaces the whole disposition (status, owner, note). It **never** silences a gate. A report freezes current dispositions at export; re-export with `--force` to refresh. JSON is available on gate, query and report. Use one operator-owned SQLite index per project. A run identifies a first-parent lineage and horizon, not a clock-time scan.
 
 ### Pull-request gate
 

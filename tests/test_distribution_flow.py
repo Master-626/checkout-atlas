@@ -38,6 +38,12 @@ class DistributionFlow(unittest.TestCase):
             with ZipFile(a/name) as z:
                 self.assertIsNone(z.testzip())
                 self.assertFalse(any(n.startswith((".git","docs/","examples/","tests/")) for n in z.namelist()))
+                if name.endswith(".whl"):
+                    metadata = next(n for n in z.namelist() if n.endswith(".dist-info/METADATA"))
+                    contents = z.read(metadata).decode("utf-8")
+                    self.assertIn("Provides-Extra: dev", contents)
+                    self.assertIn('Requires-Dist: pytest>=8.0; extra == "dev"', contents)
+                    self.assertIn('Requires-Dist: ruff>=0.8; extra == "dev"', contents)
 
     def test_zipapp_end_to_end_from_fresh_directory(self):
         self.runpy(ROOT/"tools/atlas_build.py", "dist")
