@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from atlas.report import render
 
@@ -58,7 +59,24 @@ class Parts(HTMLParser):
         self.tag = None
 
 
+def browser_executable():
+    """Return an existing configured browser, or discover a local one."""
+    override = os.environ.get("ATLAS_TEST_BROWSER")
+    if override:
+        return override if Path(override).is_file() else None
+    return next((c for c in (
+        shutil.which("google-chrome"), shutil.which("chromium"), shutil.which("chromium-browser"),
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        os.path.join(os.environ.get("ProgramFiles", ""), "Google", "Chrome", "Application", "chrome.exe"),
+        os.path.join(os.environ.get("ProgramFiles(x86)", ""), "Microsoft", "Edge", "Application", "msedge.exe"),
+    ) if c and Path(c).is_file()), None)
+
+
 class ReportTests(unittest.TestCase):
+    def test_missing_explicit_browser_override_is_treated_as_unavailable(self):
+        with patch.dict(os.environ, {"ATLAS_TEST_BROWSER": "/missing/checkout-atlas-browser"}):
+            self.assertIsNone(browser_executable())
+
     def test_untrusted_bytes_do_not_leave_data_island(self):
         report = example()
         p = Parts()
@@ -90,12 +108,7 @@ class ReportTests(unittest.TestCase):
     def test_browser_offline_interactions(self):
         # Uses the machine's installed browser; does not download a browser or packages.
         node = shutil.which("node")
-        chrome = os.environ.get("ATLAS_TEST_BROWSER") or next((c for c in (
-            shutil.which("google-chrome"), shutil.which("chromium"), shutil.which("chromium-browser"),
-            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-            os.path.join(os.environ.get("ProgramFiles", ""), "Google", "Chrome", "Application", "chrome.exe"),
-            os.path.join(os.environ.get("ProgramFiles(x86)", ""), "Microsoft", "Edge", "Application", "msedge.exe"),
-        ) if c and Path(c).is_file()), None)
+        chrome = browser_executable()
         if not node or not chrome or subprocess.run(
             [node, "-e", "process.exit(typeof WebSocket==='function'?0:1)"], check=False
         ).returncode:
