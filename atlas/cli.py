@@ -11,6 +11,26 @@ from pathgate import cli as gate
 from . import __version__
 
 
+def _positive_int(value):
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("must be a positive integer") from None
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return number
+
+
+def _nonnegative_int(value):
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("must be a non-negative integer") from None
+    if number < 0:
+        raise argparse.ArgumentTypeError("must be a non-negative integer")
+    return number
+
+
 def parser():
     p = gate.Parser(prog="checkout-atlas", description=__doc__, allow_abbrev=False)
     p.add_argument("--version", action="version", version="Checkout Atlas " + __version__)
@@ -36,15 +56,17 @@ def parser():
     q.add_argument("--status", choices=["open", "planned", "accepted"])
     q.add_argument("--state", choices=["all", "active", "resolved"], default="all")
     q.add_argument("--search", default="", help="case-insensitive substring in path or owner")
+    q.add_argument("--limit", type=_positive_int, help="maximum findings to return")
+    q.add_argument("--offset", type=_nonnegative_int, default=0, help="skip this many matching findings")
     q.add_argument("--format", choices=["text", "json"], default="text")
     r = subs.add_parser("report", help="export a portable offline HTML or JSON snapshot")
     r.add_argument("--out", required=True, type=Path)
     r.add_argument("--format", choices=["html", "json"], default="html")
     r.add_argument("--force", action="store_true", help="replace an existing report")
     u = subs.add_parser("runs", help="list saved history runs, newest first")
-    l = subs.add_parser("log", help="show governance changes for one finding")
-    l.add_argument("--id", required=True, metavar="FINDING_ID")
-    for sub in (i,t,q,r,u,l):
+    lg = subs.add_parser("log", help="show governance changes for one finding")
+    lg.add_argument("--id", required=True, metavar="FINDING_ID")
+    for sub in (i,t,q,r,u,lg):
         sub.add_argument("--db", required=True, type=Path, help="local SQLite index (one project per DB)")
     for sub in (q,r):
         sub.add_argument("--run", type=int, help="history run number; defaults to latest")
@@ -101,18 +123,24 @@ def main(argv=None):
                 _output(args.out, data, args.force, args.db)
                 print("Exported report. Review paths, commit subjects and notes before sharing.")
             else:
-                rows = [f for f in d["findings"]
-                        if (not args.rule or f["rule"] == args.rule)
-                        and (not args.status or f["status"] == args.status)
-                        and (args.state == "all" or f["active"] == (args.state == "active"))
-                        and any(args.search.casefold() in s.casefold() for s in [*f["paths"], f["owner"]])]
+                matches = [f for f in d["findings"]
+                           if (not args.rule or f["rule"] == args.rule)
+                           and (not args.status or f["status"] == args.status)
+                           and (args.state == "all" or f["active"] == (args.state == "active"))
+                           and any(args.search.casefold() in s.casefold() for s in [*f["paths"], f["owner"]])]
+                rows = matches[args.offset:]
+                if args.limit is not None:
+                    rows = rows[:args.limit]
                 if args.format == "json":
                     print(gate._inert(json.dumps(rows, ensure_ascii=True, indent=2)))
                 else:
                     for f in rows:
                         print(f['id'], "active" if f["active"] else "resolved", f["status"], f["rule"],
                               gate._quoted(f["paths"]))
-                    print(f"{len(rows)} matching finding(s).")
+                    if args.limit is not None or args.offset:
+                        print(f"Showing {len(rows)} of {len(matches)} matching finding(s).")
+                    else:
+                        print(f"{len(rows)} matching finding(s).")
         return 0
     except (gate.InputError, ValueError, OSError, sqlite3.Error) as exc:
         print("checkout-atlas: " + gate._quoted(str(exc)), file=sys.stderr)

@@ -28,7 +28,7 @@ checkout-atlas report --db relay.sqlite --out handoff.html
 
 - **PR/暂存区**：对比两个明确指定的 Git 树，或用 `gate --staged --base HEAD` 检查整个暂存区，不读取未暂存内容。退出码 0 无新增、1 有新增、2 无法比较。未指定基线表示全量检查。可复用 Action 及 `pull_request` 配置见 [英文 README](README.md#pull-request-gate)。
 - **历史归因**：`index --ref main --limit 200 --db release.sqlite` 只沿第一父线比较，合并提交表示问题在此进入这条线，并不指认原作者。遇到浅克隆或扫描窗口，只说「已观察到」，不虚构引入提交。使用 `runs` 查询各次采样，以 `--run` 指定要导出的历史。
-- **治理**：用 `query --db release.sqlite --state active` 复制完整 ID，运行 `triage --db release.sqlite --id ID --status planned --owner release --note "下次打包前重命名"`。处置可设 open、planned、accepted；`log --db release.sqlite --id ID` 返回变更记录。处置不会给新问题开绿灯。
+- **治理**：用 `query --db release.sqlite --state active` 复制完整 ID；大型结果可用 `--limit N --offset N` 分页（默认仍返回全部匹配项），运行 `triage --db release.sqlite --id ID --status planned --owner release --note "下次打包前重命名"`。处置可设 open、planned、accepted；`log --db release.sqlite --id ID` 返回变更记录。处置不会给新问题开绿灯。
 - **交接**：HTML 或 JSON 会包含路径、提交摘要及当前治理备注，外发前应审阅。修改处置后用 `report --force` 重新导出。SQLite 是维护者的本地可信状态，不要直接打开他人提供的数据库。
 
 ### 边界与实现

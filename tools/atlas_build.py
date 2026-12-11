@@ -41,6 +41,8 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
                         "Summary: Track cross-platform checkout hazards across Git release history\n"
                         "Author: Master-626 and Checkout Atlas contributors\nRequires-Python: >=3.10\n"
                         "License-Expression: MIT\nLicense-File: LICENSE\n"
+                        "Provides-Extra: dev\nRequires-Dist: pytest>=8.0; extra == \"dev\"\n"
+                        "Requires-Dist: ruff>=0.8; extra == \"dev\"\n"
                         "Project-URL: Repository, https://github.com/Master-626/checkout-atlas\n"
                         "Description-Content-Type: text/markdown\n\n").encode()+read("README.md"),
         DI+"licenses/LICENSE": read("LICENSE"),
